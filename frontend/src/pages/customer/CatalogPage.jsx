@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useProductStore } from '@/store/productStore'
+import { useCartStore } from '@/store/cartStore'
 import { productsApi } from '@/api/products'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Select } from '@/components/ui/select'
 import { Dialog, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Search, Filter, X, Package, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Filter, X, Package, ChevronLeft, ChevronRight, ShoppingCart, Check } from 'lucide-react'
 
 export default function CatalogPage() {
   const {
@@ -195,6 +196,16 @@ export default function CatalogPage() {
 }
 
 function ProductCard({ product, onClick }) {
+  const addItem = useCartStore((s) => s.addItem)
+  const [added, setAdded] = useState(false)
+
+  const handleAddToCart = (e) => {
+    e.stopPropagation()
+    addItem(product, 1)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1200)
+  }
+
   return (
     <button
       onClick={onClick}
@@ -211,8 +222,13 @@ function ProductCard({ product, onClick }) {
           <span className="text-lg font-semibold">${product.price_per_unit}</span>
           <span className="text-xs text-muted-foreground ml-1">/ {product.unit}</span>
         </div>
-        <span className="text-xs text-muted-foreground">
-          {product.stock_quantity} in stock
+        <span
+          role="button"
+          tabIndex={0}
+          onClick={handleAddToCart}
+          className="h-8 w-8 rounded-md border flex items-center justify-center hover:bg-accent transition-colors"
+        >
+          {added ? <Check size={14} className="text-emerald-600" /> : <ShoppingCart size={14} />}
         </span>
       </div>
     </button>
@@ -220,6 +236,23 @@ function ProductCard({ product, onClick }) {
 }
 
 function ProductDetailModal({ product, loading, onClose }) {
+  const addItem = useCartStore((s) => s.addItem)
+  const [qty, setQty] = useState(1)
+  const [added, setAdded] = useState(false)
+
+  // Reset state when product changes
+  useEffect(() => {
+    setQty(1)
+    setAdded(false)
+  }, [product?.id])
+
+  const handleAdd = () => {
+    if (!product || qty < 1) return
+    addItem(product, qty)
+    setAdded(true)
+    setTimeout(() => setAdded(false), 1500)
+  }
+
   return (
     <Dialog open={!!product || loading} onClose={onClose}>
       {loading ? (
@@ -256,6 +289,32 @@ function ProductDetailModal({ product, loading, onClose }) {
                   <Badge variant="warning" className="mt-1">Low Stock</Badge>
                 )}
               </div>
+            </div>
+            <div className="flex items-center gap-3 pt-2">
+              <div className="flex items-center gap-1">
+                <label className="text-sm text-muted-foreground mr-1">Qty:</label>
+                <Input
+                  type="number"
+                  min="1"
+                  max={product.stock_quantity}
+                  value={qty}
+                  onChange={(e) => setQty(Math.max(1, parseInt(e.target.value) || 1))}
+                  className="w-20"
+                />
+              </div>
+              <Button onClick={handleAdd} className="flex-1 gap-2">
+                {added ? (
+                  <>
+                    <Check size={16} />
+                    Added!
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart size={16} />
+                    Add to Cart
+                  </>
+                )}
+              </Button>
             </div>
           </div>
         </>

@@ -13,6 +13,8 @@ import AdminProducts from '@/pages/admin/ProductsPage'
 import SalesDashboard from '@/pages/sales/DashboardPage'
 import CustomerDashboard from '@/pages/customer/DashboardPage'
 import CustomerCatalog from '@/pages/customer/CatalogPage'
+import CustomerOrders from '@/pages/customer/OrderHistoryPage'
+import CustomerOrderDetail from '@/pages/customer/OrderDetailPage'
 
 function RootRedirect() {
   const { user, isAuthenticated, isLoading } = useAuth()
@@ -44,6 +46,8 @@ export default function App() {
         <Route path="/sales/dashboard" element={<ProtectedRoute allowedRoles={['sales_rep']}><SalesDashboard /></ProtectedRoute>} />
         <Route path="/customer/dashboard" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDashboard /></ProtectedRoute>} />
         <Route path="/customer/catalog" element={<ProtectedRoute allowedRoles={['customer']}><CustomerCatalog /></ProtectedRoute>} />
+        <Route path="/customer/orders" element={<ProtectedRoute allowedRoles={['customer']}><CustomerOrders /></ProtectedRoute>} />
+        <Route path="/customer/orders/:id" element={<ProtectedRoute allowedRoles={['customer']}><CustomerOrderDetail /></ProtectedRoute>} />
       </Route>
 
       {/* Root + catch-all */}
