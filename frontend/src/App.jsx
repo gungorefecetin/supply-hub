@@ -9,8 +9,10 @@ import AppLayout from '@/components/layout/AppLayout'
 import LoginPage from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 import AdminDashboard from '@/pages/admin/DashboardPage'
+import AdminProducts from '@/pages/admin/ProductsPage'
 import SalesDashboard from '@/pages/sales/DashboardPage'
 import CustomerDashboard from '@/pages/customer/DashboardPage'
+import CustomerCatalog from '@/pages/customer/CatalogPage'
 
 function RootRedirect() {
   const { user, isAuthenticated, isLoading } = useAuth()
@@ -38,8 +40,10 @@ export default function App() {
       {/* Protected with layout */}
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+        <Route path="/admin/products" element={<ProtectedRoute allowedRoles={['admin']}><AdminProducts /></ProtectedRoute>} />
         <Route path="/sales/dashboard" element={<ProtectedRoute allowedRoles={['sales_rep']}><SalesDashboard /></ProtectedRoute>} />
         <Route path="/customer/dashboard" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDashboard /></ProtectedRoute>} />
+        <Route path="/customer/catalog" element={<ProtectedRoute allowedRoles={['customer']}><CustomerCatalog /></ProtectedRoute>} />
       </Route>
 
       {/* Root + catch-all */}
