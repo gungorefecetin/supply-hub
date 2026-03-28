@@ -10,7 +10,10 @@ import LoginPage from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 import AdminDashboard from '@/pages/admin/DashboardPage'
 import AdminProducts from '@/pages/admin/ProductsPage'
+import AdminUsers from '@/pages/admin/UsersPage'
 import SalesDashboard from '@/pages/sales/DashboardPage'
+import SalesPipeline from '@/pages/sales/PipelinePage'
+import SalesCustomers from '@/pages/sales/CustomerListPage'
 import CustomerDashboard from '@/pages/customer/DashboardPage'
 import CustomerCatalog from '@/pages/customer/CatalogPage'
 import CustomerOrders from '@/pages/customer/OrderHistoryPage'
@@ -43,7 +46,10 @@ export default function App() {
       <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
         <Route path="/admin/dashboard" element={<ProtectedRoute allowedRoles={['admin']}><AdminDashboard /></ProtectedRoute>} />
         <Route path="/admin/products" element={<ProtectedRoute allowedRoles={['admin']}><AdminProducts /></ProtectedRoute>} />
+        <Route path="/admin/users" element={<ProtectedRoute allowedRoles={['admin']}><AdminUsers /></ProtectedRoute>} />
         <Route path="/sales/dashboard" element={<ProtectedRoute allowedRoles={['sales_rep']}><SalesDashboard /></ProtectedRoute>} />
+        <Route path="/sales/pipeline" element={<ProtectedRoute allowedRoles={['sales_rep']}><SalesPipeline /></ProtectedRoute>} />
+        <Route path="/sales/customers" element={<ProtectedRoute allowedRoles={['sales_rep']}><SalesCustomers /></ProtectedRoute>} />
         <Route path="/customer/dashboard" element={<ProtectedRoute allowedRoles={['customer']}><CustomerDashboard /></ProtectedRoute>} />
         <Route path="/customer/catalog" element={<ProtectedRoute allowedRoles={['customer']}><CustomerCatalog /></ProtectedRoute>} />
         <Route path="/customer/orders" element={<ProtectedRoute allowedRoles={['customer']}><CustomerOrders /></ProtectedRoute>} />

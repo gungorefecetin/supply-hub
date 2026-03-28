@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ordersApi } from '@/api/orders'
+import useWebSocket from '@/hooks/useWebSocket'
 import { Badge } from '@/components/ui/badge'
 import { ShoppingCart, Loader2 } from 'lucide-react'
 
@@ -18,6 +19,18 @@ export default function OrderHistoryPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState(null)
   const navigate = useNavigate()
+
+  // Live order status updates
+  const { lastMessage } = useWebSocket('/ws/orders/')
+
+  useEffect(() => {
+    if (!lastMessage || lastMessage.type !== 'order_update') return
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === lastMessage.id ? { ...o, status: lastMessage.status } : o
+      )
+    )
+  }, [lastMessage])
 
   useEffect(() => {
     const fetchOrders = async () => {

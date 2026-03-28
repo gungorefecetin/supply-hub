@@ -10,6 +10,7 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
+    'daphne',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -19,10 +20,12 @@ INSTALLED_APPS = [
     # Third-party
     'rest_framework',
     'corsheaders',
+    'channels',
     # Local
     'accounts',
     'products',
     'orders',
+    'realtime',
 ]
 
 MIDDLEWARE = [
@@ -55,6 +58,14 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'supplyhub.wsgi.application'
+ASGI_APPLICATION = 'supplyhub.asgi.application'
+
+# Django Channels
+CHANNEL_LAYERS = {
+    'default': {
+        'BACKEND': 'channels.layers.InMemoryChannelLayer',
+    },
+}
 
 DATABASES = {
     'default': {

@@ -1,8 +1,11 @@
+from django.db.models import Count, Sum, Max
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
-from accounts.permissions import IsCustomer, IsAdminOrSalesRep
+from accounts.models import User
+from accounts.permissions import IsCustomer, IsAdminOrSalesRep, IsSalesRep
 from .models import Order
 from .serializers import (
     OrderListSerializer,
@@ -83,3 +86,30 @@ class OrderStatusUpdateView(generics.GenericAPIView):
         order.save(update_fields=['status', 'updated_at'])
 
         return Response(OrderDetailSerializer(order).data)
+
+
+class SalesRepCustomerListView(APIView):
+    """GET /api/orders/customers/ — sales rep's assigned customers with stats."""
+    permission_classes = [IsSalesRep]
+
+    def get(self, request):
+        customers = (
+            User.objects
+            .filter(role='customer', assigned_sales_rep=request.user)
+            .annotate(
+                order_count=Count('orders'),
+                total_spent=Sum('orders__total_amount'),
+                last_order_date=Max('orders__created_at'),
+            )
+            .values(
+                'id', 'email', 'first_name', 'last_name',
+                'order_count', 'total_spent', 'last_order_date',
+            )
+            .order_by('first_name')
+        )
+        # Coerce None to 0 for customers with no orders
+        result = []
+        for c in customers:
+            c['total_spent'] = c['total_spent'] or 0
+            result.append(c)
+        return Response(result)

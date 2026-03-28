@@ -16,4 +16,8 @@ export const ordersApi = {
   updateStatus(id, status) {
     return api.patch(`/orders/${id}/status/`, { status })
   },
+
+  customers() {
+    return api.get('/orders/customers/')
+  },
 }
